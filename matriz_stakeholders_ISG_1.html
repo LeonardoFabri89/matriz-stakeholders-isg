@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Stakeholders — ISG</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041;
+    --blue-50: #E6F1FB; --blue-100: #B5D4F4; --blue-400: #378ADD; --blue-600: #185FA5; --blue-800: #0C447C;
+    --amber-50: #FAEEDA; --amber-100: #FAC775; --amber-400: #EF9F27; --amber-600: #854F0B; --amber-800: #633806;
+    --red-50: #FCEBEB; --red-100: #F7C1C1; --red-400: #E24B4A; --red-600: #A32D2D; --red-800: #791F1F;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #8a8a84;
+    --border: rgba(0,0,0,.1);
+    --border2: rgba(0,0,0,.18);
+    --bg: #ffffff;
+    --bg2: #f7f6f2;
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e8e6de; --text2: #a8a69e; --text3: #68666e;
+      --border: rgba(255,255,255,.1); --border2: rgba(255,255,255,.18);
+      --bg: #1c1c1a; --bg2: #242422;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px 16px 28px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .header { margin-bottom: 14px; }
+  .header h1 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .header p { font-size: 11px; color: var(--text3); }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 0.5px solid var(--border); padding-bottom: 10px; }
+  .tab {
+    font-size: 11.5px; font-weight: 500; padding: 5px 12px;
+    border-radius: 7px; border: 0.5px solid var(--border);
+    background: transparent; color: var(--text2); cursor: pointer;
+    transition: all .15s;
+  }
+  .tab.on { background: var(--bg2); color: var(--text); border-color: var(--border2); }
+
+  .legend {
+    display: flex; gap: 0; margin-bottom: 12px;
+    border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .leg-item {
+    flex: 1; padding: 5px 0; text-align: center; font-size: 10px; font-weight: 500;
+    border-right: 0.5px solid var(--border); display: flex; align-items: center;
+    justify-content: center; gap: 4px;
+  }
+  .leg-item:last-child { border-right: none; }
+  .l1 { background: color-mix(in srgb, var(--teal-400) 10%, transparent); color: var(--teal-600); }
+  .l2 { background: color-mix(in srgb, var(--blue-400) 10%, transparent); color: var(--blue-600); }
+  .l3 { background: color-mix(in srgb, var(--amber-400) 10%, transparent); color: var(--amber-600); }
+  .l4 { background: color-mix(in srgb, var(--red-400) 10%, transparent); color: var(--red-600); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr;
+    gap: 5px;
+  }
+
+  .axis-top { grid-column: 2/4; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .atl {
+    text-align: center; font-size: 9.5px; font-weight: 500; color: var(--text3);
+    letter-spacing: .04em; text-transform: uppercase;
+    padding-bottom: 4px; border-bottom: 1.5px solid var(--border2);
+  }
+
+  .side-label { display: flex; align-items: center; justify-content: center; }
+  .side-label span {
+    font-size: 9.5px; font-weight: 500; color: var(--text3);
+    letter-spacing: .04em; text-transform: uppercase;
+    writing-mode: vertical-rl; transform: rotate(180deg); text-align: center;
+  }
+
+  .cell {
+    border-radius: var(--radius); border: 1.5px solid var(--border);
+    padding: 11px 12px 9px; cursor: pointer;
+    transition: transform .1s, border-color .15s, box-shadow .15s;
+    min-height: 130px;
+  }
+  .cell:hover { transform: scale(1.012); border-color: var(--border2); }
+  .cell.on { border-color: var(--cc); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--cc) 14%, transparent); }
+
+  .c1 { --cc: var(--teal-600); background: color-mix(in srgb, var(--teal-400) 7%, var(--bg)); }
+  .c2 { --cc: var(--blue-600); background: color-mix(in srgb, var(--blue-400) 7%, var(--bg)); }
+  .c3 { --cc: var(--amber-600); background: color-mix(in srgb, var(--amber-400) 7%, var(--bg)); }
+  .c4 { --cc: var(--red-600); background: color-mix(in srgb, var(--red-400) 7%, var(--bg)); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 9.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 20px; margin-bottom: 6px;
+    color: var(--cc);
+    background: color-mix(in srgb, var(--cc) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cc) 18%, transparent);
+  }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cc); flex-shrink: 0; }
+
+  .ctitle { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; line-height: 1.25; }
+  .cdesc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+  .pills { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .pill {
+    font-size: 9.5px; font-weight: 500; padding: 2px 6px; border-radius: 20px;
+    color: var(--cc); border: 1px solid color-mix(in srgb, var(--cc) 20%, transparent);
+    background: color-mix(in srgb, var(--cc) 6%, transparent);
+  }
+
+  .panel {
+    grid-column: 1/4; border-radius: 11px;
+    border: 1.5px solid var(--pc, var(--border2));
+    background: var(--bg2); overflow: hidden; margin-top: 3px;
+    transition: border-color .2s;
+  }
+
+  .ph {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; border-bottom: 0.5px solid var(--border);
+  }
+  .ph-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .ph-score { font-size: 20px; font-weight: 700; color: var(--pc); line-height: 1; }
+
+  .pb { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 11px 14px; }
+  .pb-col h4 {
+    font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--text3); margin-bottom: 6px;
+  }
+  .pb-col ul { list-style: none; }
+  .pb-col ul li {
+    font-size: 11px; color: var(--text); line-height: 1.5;
+    margin-bottom: 4px; padding-left: 12px; position: relative;
+  }
+  .pb-col ul li::before {
+    content: ''; position: absolute; left: 0; top: 6px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--pc);
+  }
+
+  .pf {
+    padding: 8px 14px; font-size: 10.5px; color: var(--text2);
+    border-top: 0.5px solid var(--border);
+    background: color-mix(in srgb, var(--pc) 5%, transparent);
+  }
+  .pf strong { font-weight: 600; color: var(--pc); }
+
+  .vg { display: block; } .vs { display: none; }
+  .mode-sec .vg { display: none; } .mode-sec .vs { display: block; }
+
+  .footer {
+    margin-top: 18px; padding-top: 10px;
+    border-top: 0.5px solid var(--border);
+    font-size: 10px; color: var(--text3);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Matriz de Relacionamento com Stakeholders</h1>
+  <p>Instituto Sonho Grande · Governos estaduais · Educação em Tempo Integral</p>
+</div>
+
+<div class="tabs">
+  <button class="tab on" id="tab-gov" onclick="switchTab('gov')">Governadores</button>
+  <button class="tab" id="tab-sec" onclick="switchTab('sec')">Secretários de Educação</button>
+</div>
+
+<div class="legend">
+  <div class="leg-item l1"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;display:inline-block"></span> 1 — Parceiro ideal</div>
+  <div class="leg-item l2"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;display:inline-block"></span> 2 — Aliado potencial</div>
+  <div class="leg-item l3"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;display:inline-block"></span> 3 — Neutro/ambíguo</div>
+  <div class="leg-item l4"><span style="width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;display:inline-block"></span> 4 — Não engajado</div>
+</div>
+
+<div class="grid" id="matrix">
+
+  <div></div>
+  <div class="axis-top">
+    <div class="atl">Alto poder de influência</div>
+    <div class="atl">Baixo poder de influência</div>
+  </div>
+
+  <div class="side-label" style="grid-row:span 1"><span>Alto interesse em ETI</span></div>
+
+  <div class="cell c1" onclick="pick(1)" id="q1">
+    <div class="badge"><span class="dot"></span>Nota 1</div>
+    <div class="ctitle">Parceiro ideal</div>
+    <div class="cdesc vg">ETI como bandeira de governo. Financiamento garantido, decreto ou lei estadual em curso.</div>
+    <div class="cdesc vs">Propõe, defende e executa ETI na secretaria com autonomia real. Busca ISG ativamente.</div>
+    <div class="pills">
+      <span class="pill vg">Faz discurso público</span><span class="pill vg">Assina decretos ETI</span><span class="pill vg">Inclui no PPA</span>
+      <span class="pill vs">Busca ISG ativamente</span><span class="pill vs">Lidera internamente</span><span class="pill vs">Produz dados</span>
+    </div>
+  </div>
+
+  <div class="cell c2" onclick="pick(2)" id="q2">
+    <div class="badge"><span class="dot"></span>Nota 2</div>
+    <div class="ctitle">Aliado potencial</div>
+    <div class="cdesc vg">Convicto, mas sem maioria ou prioridade orçamentária para avançar. Voluntarismo sem estrutura.</div>
+    <div class="cdesc vs">Engajado, mas subordinado a governador neutro. Atua nos limites do mandato.</div>
+    <div class="pills">
+      <span class="pill vg">Fala, não faz</span><span class="pill vg">Aguarda alinhamento</span>
+      <span class="pill vs">Executa no micro</span><span class="pill vs">Precisa de cobertura</span>
+    </div>
+  </div>
+
+  <div class="side-label" style="grid-row:span 1"><span>Baixo interesse em ETI</span></div>
+
+  <div class="cell c3" onclick="pick(3)" id="q3">
+    <div class="badge"><span class="dot"></span>Nota 3</div>
+    <div class="ctitle">Influente neutro</div>
+    <div class="cdesc vg">Poder de escala, mas sem ETI na agenda. Pode ser conquistado — ou bloquear por omissão.</div>
+    <div class="cdesc vs">Foco em metas de IDEB/Saeb. ETI é ruído, não prioridade. Sensível a evidências.</div>
+    <div class="pills">
+      <span class="pill vg">Agenda em infraestrutura</span><span class="pill vg">Sensível a eleição</span>
+      <span class="pill vs">Foco em IDEB/Saeb</span><span class="pill vs">Responde a dados</span>
+    </div>
+  </div>
+
+  <div class="cell c4" onclick="pick(4)" id="q4">
+    <div class="badge"><span class="dot"></span>Nota 4</div>
+    <div class="ctitle">Não engajado</div>
+    <div class="cdesc vg">Desinteressado ou com agenda contrária. Custo alto de conquista, retorno incerto no curto prazo.</div>
+    <div class="cdesc vs">Gestor operacional. Sem visão estratégica de ETI. Cumpre ordens, não constrói agenda.</div>
+    <div class="pills">
+      <span class="pill vg">Sem sinal de ETI</span><span class="pill vg">Agenda consolidada</span>
+      <span class="pill vs">Foco em conformidade</span><span class="pill vs">Evita inovação</span>
+    </div>
+  </div>
+
+  <div id="panel" style="display:none" class="panel"></div>
+</div>
+
+<div class="footer">
+  <span>Instituto Sonho Grande · Radar Eleitoral 2026</span>
+  <span>Clique em cada quadrante para ver estratégia completa</span>
+</div>
+
+<script>
+const details = {
+  gov: {
+    1: { title:'Governador parceiro — Nota 1', color:'#0F6E56',
+      sinais:['ETI no discurso de campanha e plano de governo','Decreto ou projeto de lei estadual em curso','Secretário de educação alinhado e empoderado','Abertura para parceria formal com ISG'],
+      acoes:['Coassinar documentos e relatórios públicos','Propor modelos de governança compartilhada','Incluir ISG como parceiro estratégico no PPA','Posicioná-lo como referência nacional em ETI'],
+      etn:['Agenda eleitoral 2026','Resultados do IDEB e Saeb','Visibilidade nacional no tema educação'],
+      risco:'Rotatividade ministerial pós-eleição 2026. Construir institucionalidade além da pessoa.' },
+    2: { title:'Governador aliado potencial — Nota 2', color:'#185FA5',
+      sinais:['Discurso favorável, mas sem orçamento alocado','ETI fora do PPA vigente','Depende de pressão do secretário para avançar','Risco de perder a pauta para outras prioridades'],
+      acoes:['Apresentar estudo de custo-benefício de ETI','Conectar ETI à agenda de segurança e economia','Apoiar o secretário para criar pressão interna','Audiência com narrativa polissêmica (saúde, empregabilidade feminina)'],
+      etn:['Pressão de resultados antes de 2026','Comparação com estados parceiros','Opinião pública e voto feminino'],
+      risco:'Perda da janela de oportunidade. Outro tema pode virar bandeira antes de ETI entrar na agenda.' },
+    3: { title:'Governador influente neutro — Nota 3', color:'#854F0B',
+      sinais:['Agenda focada em infraestrutura, segurança ou saúde','Educação como pilar retórico, não prioritário','Nenhuma menção pública a ETI ou tempo integral'],
+      acoes:['Enquadramento polissêmico: ETI como pauta de segurança e emprego','Mapa de estados concorrentes já avançando','Investir na relação com secretário como entrada','Monitorar posição a cada ciclo eleitoral'],
+      etn:['Competição com governadores de estados vizinhos','Pressão do eleitorado feminino','Financiamento federal PNTI/FNDE disponível'],
+      risco:'Pode bloquear iniciativa federal de ETI sem perceber o impacto. Monitorar ativamente.' },
+    4: { title:'Governador não engajado — Nota 4', color:'#A32D2D',
+      sinais:['Sem sinalização sobre educação em tempo integral','Secretário operacional, sem protagonismo','Comunicações sem resposta ou respondidas por assessoria'],
+      acoes:['Não investir energia institucional primária aqui','Mapear causa do desengajamento (info ou oposição?)','Manter presença via sociedade civil local','Recalibrar a cada mudança no cenário eleitoral'],
+      etn:['Pressão de municípios dentro do estado','Resultados negativos de aprendizagem','Eleição 2026 pode mudar o quadro'],
+      risco:'Lacuna de legitimidade estadual pode comprometer expansão de ETI em municípios do estado.' },
+  },
+  sec: {
+    1: { title:'Secretário parceiro — Nota 1', color:'#0F6E56',
+      sinais:['Busca ativamente o ISG para parceria técnica','Produz dados e relatórios sobre ETI no estado','Defende ETI internamente para o governador','Participa de fóruns nacionais do tema'],
+      acoes:['Formalizar parceria técnica com a secretaria','Coproduzir relatórios e evidências para uso político','Posicioná-lo como porta-voz estadual de ETI','Apoiar sua articulação com o governador'],
+      etn:['Reconhecimento técnico nacional','Resultados mensuráveis de aprendizagem','Visibilidade na carreira pós-mandato'],
+      risco:'Alta rotatividade do cargo. Construir relação com a secretaria, não só com a pessoa.' },
+    2: { title:'Secretário aliado sem suporte — Nota 2', color:'#185FA5',
+      sinais:['Engajado, mas sem autonomia real','Governador não priorizou ETI ou está neutro','Atua em iniciativas-piloto dentro dos limites','Sinaliza interesse, mas pede "aguardar o momento"'],
+      acoes:['Dar suporte técnico para construir case interno','Formatar proposta para o governador','Conectar com outros secretários parceiros','Ser o back-office do argumento dele com o chefe'],
+      etn:['Ser o secretário que "fez acontecer" antes de 2026','Ter dados para mostrar ao governador','Comparação com outras secretarias avançadas'],
+      risco:'Frustração e recuo político se ISG não ajudar a construir o argumento interno.' },
+    3: { title:'Secretário técnico neutro — Nota 3', color:'#854F0B',
+      sinais:['Foco em metas de IDEB, Saeb e alfabetização','ETI vista como custo, não como política','Receptivo a dados, resistente a narrativas','Agenda dominada por demandas de curto prazo'],
+      acoes:['Apresentar evidências de impacto em aprendizagem','Usar linguagem técnica, não política','Propor projeto-piloto com avaliação de impacto','Conectar ETI às suas metas de desempenho existentes'],
+      etn:['Meta de aprendizagem no plano estadual','Pressão por resultados antes do ciclo eleitoral','Financiamento federal disponível e não captado'],
+      risco:'Pode tornar-se bloqueador burocrático se a proposta parecer ameaça às suas metas atuais.' },
+    4: { title:'Secretário não engajado — Nota 4', color:'#A32D2D',
+      sinais:['Foco exclusivo em conformidade e gestão rotineira','Sem pauta própria de inovação ou reforma','Cargo como posição política, não agenda técnica','Comunicação burocrática, sem abertura para parcerias'],
+      acoes:['Investimento mínimo de energia direta','Registrar tentativas de contato','Identificar aliados dentro da secretaria (subsecretários, técnicos)','Aguardar mudança no cargo ou contexto político'],
+      etn:['Nenhum evidente no curto prazo','Mudança de governo ou ciclo eleitoral'],
+      risco:'Estado inteiro pode ficar fora do mapa de expansão de ETI sem interlocutor alternativo.' },
+  }
+};
+
+let mode = 'gov', active = null;
+
+function switchTab(m) {
+  mode = m;
+  document.getElementById('tab-gov').classList.toggle('on', m==='gov');
+  document.getElementById('tab-sec').classList.toggle('on', m==='sec');
+  document.getElementById('matrix').classList.toggle('mode-sec', m==='sec');
+  if (active !== null) pick(active);
+}
+
+function pick(n) {
+  ['q1','q2','q3','q4'].forEach((id,i) => document.getElementById(id).classList.toggle('on', i+1===n));
+  active = n;
+  const d = details[mode][n];
+  const panel = document.getElementById('panel');
+  panel.style.setProperty('--pc', d.color);
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="ph"><div class="ph-title">${d.title}</div><div class="ph-score">${n}</div></div>
+    <div class="pb">
+      <div class="pb-col"><h4>Sinais de reconhecimento</h4><ul>${d.sinais.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+      <div class="pb-col"><h4>Ações recomendadas pelo ISG</h4><ul>${d.acoes.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+      <div class="pb-col"><h4>Entradas de interesse</h4><ul>${d.etn.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    </div>
+    <div class="pf"><strong>Risco principal:</strong> ${d.risco}</div>`;
+}
+
+pick(1);
+</script>
+</body>
+</html>
